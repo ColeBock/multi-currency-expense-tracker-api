@@ -1,13 +1,11 @@
 from decimal import Decimal, ROUND_HALF_UP
-
-from fastapi import APIRouter, HTTPException
-
-from app.database import insert_expense
+from fastapi import APIRouter, HTTPException, Response
 from app.schemas import ExpenseCreate, ExpenseResponse
 from app.services.currency import get_exchange_rate
 from app.database import get_all_expenses, insert_expense
 import sqlite3
 from app.database import (
+    delete_expense,
     get_all_expenses,
     get_expense_by_id,
     insert_expense,
@@ -129,3 +127,13 @@ def edit_expense(expense_id: int, expense: ExpenseCreate) -> ExpenseResponse:
         amount_zar=amount_zar,
         category=expense.category,
     )
+
+
+@router.delete("/{expense_id}", status_code=204)
+def remove_expense(expense_id: int) -> Response:
+    deleted = delete_expense(expense_id)
+
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Expense not found")
+
+    return Response(status_code=204)

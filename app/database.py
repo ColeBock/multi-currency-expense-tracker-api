@@ -133,6 +133,20 @@ def update_expense(
         connection.close()
 
 
+def delete_expense(expense_id: int) -> bool:
+    connection = get_connection()
+
+    try:
+        cursor = connection.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
+
+        connection.commit()
+
+        return cursor.rowcount > 0
+
+    finally:
+        connection.close()
+
+
 def main() -> None:
     init_db()
 
