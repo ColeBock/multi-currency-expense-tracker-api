@@ -1,12 +1,23 @@
+from contextlib import asynccontextmanager
 from decimal import Decimal
 
 from fastapi import FastAPI, HTTPException
 
+from app.database import init_db
+from app.schemas import ExpenseCreate
 from app.services.currency import convert_currency, get_exchange_rate
 
-from app.schemas import ExpenseCreate
 
-app = FastAPI(title="Multi-Currency Expense Tracker API", version="1.0.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    print("Database initialised successfully")
+    yield
+
+
+app = FastAPI(
+    title="Multi-Currency Expense Tracker API", version="1.0.0", lifespan=lifespan
+)
 
 
 @app.get("/")
