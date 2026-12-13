@@ -28,6 +28,7 @@ def get_exchange_rate(base_currency: str, target_currency: str) -> Decimal:
     except (ValueError, KeyError, TypeError) as error:
         raise RuntimeError("Invalid response from currency API") from error
 
+
 def convert_currency(amount: Decimal, base_currency: str, target_currency: str) -> Decimal:
     exchange_rate = get_exchange_rate(base_currency, target_currency)
     converted_amount = amount * exchange_rate
@@ -36,9 +37,6 @@ def convert_currency(amount: Decimal, base_currency: str, target_currency: str) 
         rounding=ROUND_HALF_UP
     ) 
     return rounded_amount
-
-
-
 
 
 def main() -> None:
