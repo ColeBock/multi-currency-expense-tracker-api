@@ -65,20 +65,25 @@ def insert_expense(
         connection.close()
 
 
+def get_all_expenses() -> list[sqlite3.Row]:
+    connection = get_connection()
+
+    try:
+        cursor = connection.execute("SELECT * FROM expenses ORDER BY id DESC")
+
+        return cursor.fetchall()
+
+    finally:
+        connection.close()
+
+
 def main() -> None:
     init_db()
-    # inspect_db()
 
-    expense_id = insert_expense(
-        "Online course",
-        5000,
-        "USD",
-        "17.50",
-        87500,
-        "Education"
-    )
+    expenses = get_all_expenses()
 
-    print(f"Expense created with ID: {expense_id}")
+    for expense in expenses:
+        print(dict(expense))
 
 
 if __name__ == "__main__":
