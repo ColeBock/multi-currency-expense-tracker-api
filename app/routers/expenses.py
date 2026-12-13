@@ -7,7 +7,12 @@ from app.schemas import ExpenseCreate, ExpenseResponse
 from app.services.currency import get_exchange_rate
 from app.database import get_all_expenses, insert_expense
 import sqlite3
-from app.database import get_all_expenses, get_expense_by_id, insert_expense
+from app.database import (
+    get_all_expenses,
+    get_expense_by_id,
+    insert_expense,
+    update_expense,
+)
 
 
 router = APIRouter(prefix="/expenses", tags=["Expenses"])
@@ -79,3 +84,48 @@ def read_expense(expense_id: int) -> ExpenseResponse:
         raise HTTPException(status_code=404, detail="Expense not found")
 
     return row_to_expense(row)
+
+
+@router.put("/{expense_id}")
+def edit_expense(expense_id: int, expense: ExpenseCreate) -> ExpenseResponse:
+
+    existing_expense = get_expense_by_id(expense_id)
+
+    if existing_expense is None:
+        raise HTTPException(status_code=404, detail="Expense not found")
+
+    try:
+        if expense.currency == existing_expense["currency"]:
+            exchange_rate = Decimal(existing_expense["exchange_rate"])
+        else:
+            exchange_rate = get_exchange_rate(expense.currency, "ZAR")
+
+    except RuntimeError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+
+    amount_zar = (expense.amount * exchange_rate).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+
+    updated = update_expense(
+        expense_id=expense_id,
+        description=expense.description,
+        amount=int(expense.amount * 100),
+        currency=expense.currency,
+        exchange_rate=str(exchange_rate),
+        amount_zar=int(amount_zar * 100),
+        category=expense.category,
+    )
+
+    if not updated:
+        raise HTTPException(status_code=404, detail="Expense not found")
+
+    return ExpenseResponse(
+        id=expense_id,
+        description=expense.description,
+        amount=expense.amount,
+        currency=expense.currency,
+        exchange_rate=exchange_rate,
+        amount_zar=amount_zar,
+        category=expense.category,
+    )

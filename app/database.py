@@ -91,6 +91,48 @@ def get_expense_by_id(expense_id: int) -> sqlite3.Row | None:
         connection.close()
 
 
+def update_expense(
+    expense_id: int,
+    description: str,
+    amount: int,
+    currency: str,
+    exchange_rate: str,
+    amount_zar: int,
+    category: str,
+) -> bool:
+    connection = get_connection()
+
+    try:
+        cursor = connection.execute(
+            """
+            UPDATE expenses
+            SET description = ?,
+                amount = ?,
+                currency = ?,
+                exchange_rate = ?,
+                amount_zar = ?,
+                category = ?
+            WHERE id = ?
+            """,
+            (
+                description,
+                amount,
+                currency,
+                exchange_rate,
+                amount_zar,
+                category,
+                expense_id,
+            ),
+        )
+
+        connection.commit()
+
+        return cursor.rowcount > 0
+
+    finally:
+        connection.close()
+
+
 def main() -> None:
     init_db()
 
