@@ -77,6 +77,20 @@ def get_all_expenses() -> list[sqlite3.Row]:
         connection.close()
 
 
+def get_expense_by_id(expense_id: int) -> sqlite3.Row | None:
+    connection = get_connection()
+
+    try:
+        cursor = connection.execute(
+            "SELECT * FROM expenses WHERE id = ?", (expense_id,)
+        )
+
+        return cursor.fetchone()
+
+    finally:
+        connection.close()
+
+
 def main() -> None:
     init_db()
 

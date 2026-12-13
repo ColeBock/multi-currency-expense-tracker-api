@@ -7,6 +7,7 @@ from app.schemas import ExpenseCreate, ExpenseResponse
 from app.services.currency import get_exchange_rate
 from app.database import get_all_expenses, insert_expense
 import sqlite3
+from app.database import get_all_expenses, get_expense_by_id, insert_expense
 
 
 router = APIRouter(prefix="/expenses", tags=["Expenses"])
@@ -68,3 +69,13 @@ def read_expenses() -> list[ExpenseResponse]:
         expenses.append(row_to_expense(row))
 
     return expenses
+
+
+@router.get("/{expense_id}")
+def read_expense(expense_id: int) -> ExpenseResponse:
+    row = get_expense_by_id(expense_id)
+
+    if row is None:
+        raise HTTPException(status_code=404, detail="Expense not found")
+
+    return row_to_expense(row)
