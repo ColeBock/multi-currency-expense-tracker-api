@@ -4,7 +4,7 @@ from decimal import Decimal
 from fastapi import FastAPI, HTTPException
 
 from app.database import init_db
-from app.schemas import ExpenseCreate
+from app.routers.expenses import router as expenses_router
 from app.services.currency import convert_currency, get_exchange_rate
 
 
@@ -19,6 +19,7 @@ app = FastAPI(
     title="Multi-Currency Expense Tracker API", version="1.0.0", lifespan=lifespan
 )
 
+app.include_router(expenses_router)
 
 @app.get("/")
 def root() -> dict[str, str]:
@@ -61,7 +62,3 @@ def convert(
         "converted_amount": converted_amount,
     }
 
-
-@app.post("/expenses")
-def create_expense(expense: ExpenseCreate) -> ExpenseCreate:
-    return expense

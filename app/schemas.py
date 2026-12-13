@@ -37,3 +37,8 @@ class ExpenseCreate(BaseModel):
             raise ValueError("Value cannot be empty")
 
         return value
+
+class ExpenseResponse(ExpenseCreate):
+    id: int
+    exchange_rate: Decimal
+    amount_zar: Decimal
