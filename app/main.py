@@ -16,10 +16,18 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Multi-Currency Expense Tracker API", version="1.0.0", lifespan=lifespan
+    title="Multi-Currency Expense Tracker API",
+    version="1.0.0",
+    description=(
+        "A REST API for managing expenses in multiple currencies, "
+        "with automatic conversion to ZAR using external exchange rates "
+        "and persistent SQLite storage."
+    ),
+    lifespan=lifespan
 )
 
 app.include_router(expenses_router)
+
 
 @app.get("/")
 def root() -> dict[str, str]:
@@ -61,4 +69,3 @@ def convert(
         "target_currency": target_currency,
         "converted_amount": converted_amount,
     }
-
