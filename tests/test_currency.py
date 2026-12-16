@@ -80,3 +80,6 @@ def test_missing_exchange_rate(monkeypatch):
     with pytest.raises(RuntimeError, match="Invalid response"):
         currency.get_exchange_rate("USD", "ZAR")
 
+def test_currency_normalization():
+    assert currency.get_exchange_rate(" zar ", "ZAR") == Decimal("1.0")
+    
